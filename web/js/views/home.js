@@ -24,7 +24,7 @@ function spark(values) {
 
 function wifiBars(signal) {
   const n = signal == null ? 0 : signal > 75 ? 4 : signal > 50 ? 3 : signal > 25 ? 2 : 1;
-  return h('span', { class: 'wbars', 'aria-label': `sinal ${signal ?? 0}%` }, [1, 2, 3, 4].map((k) => h('i', { class: k <= n ? 'on' : '' })));
+  return h('span', { class: 'wbars', 'aria-label': `signal ${signal ?? 0}%` }, [1, 2, 3, 4].map((k) => h('i', { class: k <= n ? 'on' : '' })));
 }
 
 function tile(title, iconName, body, cls = '') {
@@ -74,7 +74,7 @@ export function render(root, { layout }) {
         h('p', { class: 'muted small' }, t('{a} usados de {b}', { a: fmtBytes(diskUsed), b: fmtBytes(s.disk.total) })))),
       tile('Wi-Fi', 'wifi', h('div', null,
         h('div', { class: 'wifi-row' }, wifiBars(s.wifi?.signal), h('strong', null, s.wifi?.ssid || t('Sem rede'))),
-        h('p', { class: 'muted small' }, s.wifi?.signal != null ? `sinal ${s.wifi.signal}%` : ''),
+        h('p', { class: 'muted small' }, s.wifi?.signal != null ? `signal ${s.wifi.signal}%` : ''),
         h('button', { class: 'link', onclick: () => (location.hash = '#/device') }, t('Gerir redes'), ic('right', 14)))),
       h('section', { class: 'tile tile-updates' },
         h('header', null, ic('refresh', 16), h('span', null, t('Atualizações')), h('span', { class: 'spacer' }),
