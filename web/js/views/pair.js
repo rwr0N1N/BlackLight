@@ -13,7 +13,7 @@ export function renderPair(root, { onToken, reason }) {
       h('h1', null, reason === 'unauthorized' ? t('Código inválido') : t('Ligar ao teu CPZ')),
       h('p', null, t('A forma mais rápida: no CPZ, abre '), h('b', null, t('BlackLight')), t(' no menu e lê o QR com a câmara do telemóvel.')),
       h('p', { class: 'muted' }, t('Ou, por SSH, corre este comando e cola aqui o endereço (ou só o código):')),
-      h('pre', { class: 'cmd mono' }, 'cpzd-url'),
+      h('pre', { class: 'cmd mono' }, 'blacklight-url'),
       h('div', { class: 'row gap' }, input, h('button', { class: 'btn primary btn-lg', onclick: submit }, t('Ligar'))),
       h('p', { class: 'muted small' }, t('O código fica guardado neste browser. Só quem o tem pode controlar o CPZ.')))));
   setTimeout(() => input.focus(), 50);
