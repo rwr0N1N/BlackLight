@@ -6,17 +6,17 @@
 
 <p align="center">
   <b>Your phone or PC as a companion for the M5Stack CardputerZero.</b><br>
-  Store · live screen and keyboard · terminal · chat · files. All in the browser, nothing to install.
+  Store · live screen and keyboard · terminal · ESP32 flasher · chat · files. All in the browser, nothing to install.
 </p>
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8f6bff">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.6.0-c9ff5c?labelColor=0d0b14">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.7.1-c9ff5c?labelColor=0d0b14">
   <img alt="Platform" src="https://img.shields.io/badge/CardputerZero-arm64-8f6bff">
   <a href="https://ko-fi.com/rwr0n1n"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-support-ff5c8a?logo=ko-fi&logoColor=white"></a>
 </p>
 
-Open BlackLight on the CPZ, scan the QR code, done.
+Open BlackLight on the CPZ, scan the QR code (or type its short code on a PC), done.
 
 <table>
   <tr>
@@ -50,8 +50,12 @@ Open BlackLight on the CPZ, scan the QR code, done.
   Ctrl / arrows, and sessions that survive your phone going to sleep. **Off until you turn it on**
 - **ESP32**: plug a Cardputer ADV or any other ESP32 into the CPZ over USB and flash it from your
   phone. It detects the chip, lets you browse the Launcher Hub firmware catalogue (search, filter by
-  device, versions), downloads the firmware only when you ask, and flashes it with live progress.
-  Optional full backup of the ESP32 flash, kept only on the CPZ. Needs `esptool` on the CPZ
+  device, newest version first), downloads the firmware only when you ask (a named copy is kept in
+  `~/Firmwares` on the CPZ), and flashes it with live progress. Optional full backup of the ESP32
+  flash, kept only on the CPZ, which you can restore from the same tab. On a Cardputer ADV running the
+  [Launcher](https://github.com/bmorcelli/Launcher) it can also **send firmware to the ADV's SD card
+  over Wi-Fi** through the Launcher WebUI (asked only the first time; the login stays on the CPZ).
+  Security tools are hidden unless you turn them on. Needs `esptool` on the CPZ (`sudo apt install esptool`)
 - **Chat**: URC rooms and private messages in a Discord-style view, with `/msg`, `/r`, `/profile`
   and `/clear`. If URC isn't installed, the tab installs it for you (it also shows up in the CPZ
   menu as a standalone app)
@@ -64,6 +68,7 @@ Open BlackLight on the CPZ, scan the QR code, done.
 The CPZ runs `cpzd`, a small server written with the Python standard library only
 (its own HTTP + WebSocket code). It serves the web app and talks to it over a WebSocket.
 Everything stays on your local network and access needs the pairing code shown in the QR.
+To connect a PC without scanning, `blacklight-url` (and the BlackLight screen on the CPZ) also shows a short code like `ABCD-EFGH`.
 
 - The service runs as the CPZ user (uid 1000), **never as root**.
 - Root is only needed to install or remove apps, change Wi-Fi and power off. For that
@@ -75,6 +80,10 @@ Everything stays on your local network and access needs the pairing code shown i
   there, which also closes the open sessions).
 - Too many wrong pairing tokens from one address (10 in a minute) block that address for 2 minutes,
   and requests that come from another website are refused.
+- The **short pairing code** is 8 characters, works once and expires after 10 minutes. Wrong guesses
+  are limited per address, and 20 wrong guesses from anywhere delete the code. The long token still works.
+- The ESP32 tab runs `esptool` as the CPZ user (the service has access to the serial port through the
+  `dialout` group). Firmware files are fetched on demand from the catalogue and never mirrored.
 - Apps from the store are checked against the SHA-256 published in the catalogue before installing.
 - The remote keyboard writes key events straight into the CPZ keyboard device, so it
   works in every app, with or without a text box.
@@ -90,7 +99,8 @@ sudo dpkg -i build/blacklight_*_arm64.deb
 
 Then open **BlackLight** in the CPZ menu and scan the QR with your phone,
 or run `blacklight-url` in a terminal to get the address and a QR code.
-It also prints a short one-time code (like `ABCD-EFGH`, valid 10 minutes) that is easy to type on a PC.
+It also prints a short one-time code (like `ABCD-EFGH`, valid 10 minutes) that you can type on the pairing
+screen of a PC or another phone, instead of the long token.
 
 Depends on `python3 (>= 3.11)` and `python3-pil` (only for the QR screen on the LCD).
 
@@ -105,9 +115,10 @@ Tested on the stock CardputerZero image and on [Gh0st OS](https://github.com/the
   (MP4 on Safari), which a CPZ itself may be too slow to play smoothly.
 - The remote screen can reach about 25 fps on home Wi-Fi in a worst-case test (the whole screen changing every frame, which doesn't compress). The CPZ itself can encode over 70 fps, so the limit is the network. Measured on one CPZ; your Wi-Fi may differ.
 - *Paste text* types key by key, so very long pastes take a while; pick *Slow* if characters get lost.
+- ESP32: flashing needs `esptool` and an ESP32 plugged into the CPZ over USB. Sending to the SD card works only with the Launcher's WebUI open on the ADV, on the same Wi-Fi as the CPZ. Always flash firmware you trust, and keep a backup of the flash first.
 
 ## Project layout
-- `cpzd/` — server on the CPZ (`cpzd.py`, `httpd.py`), root helper (`cpzd-helper`), LCD pairing screen
+- `cpzd/` — server on the CPZ (`cpzd.py`, `httpd.py`), ESP32 flashing (`espflash.py`), short pairing code (`pairing.py`), root helper (`cpzd-helper`), LCD pairing screen
 - `web/` — the web app (plain ES modules, no build step), served by `cpzd`; `web/vendor/` holds xterm.js (MIT) for the terminal
 - `packaging/` — `build-deb.sh`, systemd unit, maintainer scripts, store icon
 - `screenshots/` — store screenshots (320×170) and `screenshots/readme/` (1280×680, used here); `tools/make_store_shots.py` builds both (add `--hires` for the large ones)
