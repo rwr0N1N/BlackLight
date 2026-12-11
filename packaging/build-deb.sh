@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(grep -oP '^VERSION = "\K[^"]+' "$ROOT/cpzd/cpzd.py")"
-REV="${REV:-2}"
+REV="${REV:-1}"
 MAINTAINER="${MAINTAINER:-rwr0n1n <rwr0n1n@users.noreply.github.com>}"
 APP=usr/share/APPLaunch/apps/blacklight
 STAGE="$(mktemp -d)"

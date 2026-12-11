@@ -48,6 +48,10 @@ Open BlackLight on the CPZ, scan the QR code, done.
   **Paste text** sends text or code from your phone to the CPZ, typed key by key at a speed you choose
 - **Terminal**: a real shell on the CPZ, like SSH, with copyable output, a key row for Esc / Tab /
   Ctrl / arrows, and sessions that survive your phone going to sleep. **Off until you turn it on**
+- **ESP32**: plug a Cardputer ADV or any other ESP32 into the CPZ over USB and flash it from your
+  phone. It detects the chip, lets you browse the Launcher Hub firmware catalogue (search, filter by
+  device, versions), downloads the firmware only when you ask, and flashes it with live progress.
+  Optional full backup of the ESP32 flash, kept only on the CPZ. Needs `esptool` on the CPZ
 - **Chat**: URC rooms and private messages in a Discord-style view, with `/msg`, `/r`, `/profile`
   and `/clear`. If URC isn't installed, the tab installs it for you (it also shows up in the CPZ
   menu as a standalone app)
@@ -86,8 +90,11 @@ sudo dpkg -i build/blacklight_*_arm64.deb
 
 Then open **BlackLight** in the CPZ menu and scan the QR with your phone,
 or run `blacklight-url` in a terminal to get the address and a QR code.
+It also prints a short one-time code (like `ABCD-EFGH`, valid 10 minutes) that is easy to type on a PC.
 
 Depends on `python3 (>= 3.11)` and `python3-pil` (only for the QR screen on the LCD).
+
+Tested on the stock CardputerZero image and on [Gh0st OS](https://github.com/therezor/CardPuterZeroOS) 0.7.0 (build c2a7c5d).
 
 ## Limitations
 - The connection is plain HTTP on your local network, so don't expose BlackLight to the internet
@@ -131,6 +138,7 @@ A star on GitHub, bug reports and translations help just as much.
 - QR codes: [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) by Project Nayuki (MIT), in `cpzd/qrcodegen.py`
 - Terminal: [xterm.js](https://github.com/xtermjs/xterm.js) by the xterm.js authors (MIT), in `web/vendor/`
 - Chat: [URC](https://github.com/rwr0N1N/urc-cpz), by rwr0n1n
+- ESP32: firmware catalogue from [Launcher Hub](https://api.launcherhub.net) (based on M5Burner, M5Stack). The connection and flashing method follows [Launcher ESP Flasher](https://github.com/bmorcelli/LauncherESPFlasher) by bmorcelli (MIT)
 
 ## License
 MIT © 2026 rwr0n1n

@@ -14,8 +14,9 @@ import * as files from './views/files.js';
 import * as logs from './views/logs.js';
 import * as terminal from './views/terminal.js';
 import * as device from './views/device.js';
+import * as esp from './views/esp.js';
 
-window.CPZ_VERSION = '0.6.0';
+window.CPZ_VERSION = '0.7.0';
 
 const NAV = [
   { id: 'home', label: t('Início'), icon: 'home', view: home },
@@ -23,6 +24,7 @@ const NAV = [
   { id: 'installed', label: t('Instaladas'), icon: 'installed', view: installed },
   { id: 'screen', label: t('Ecrã'), icon: 'screen', view: screen },
   { id: 'files', label: t('Ficheiros'), icon: 'folder', view: files },
+  { id: 'esp', label: 'ESP32', icon: 'chip', view: esp },
   { id: 'terminal', label: t('Terminal'), icon: 'terminal', view: terminal },
   { id: 'logs', label: 'Logs', icon: 'file', view: logs },
   { id: 'device', label: t('Dispositivo'), icon: 'device', view: device },
@@ -82,7 +84,7 @@ function mobileTabs() {
   const chat = visibleExtensions().find((e) => e.id === 'chat');
   return chat ? ['home', 'store', 'chat', 'screen', 'more'] : MOBILE_TABS;
 }
-const MORE_PAGE = () => (mobileTabs().includes('installed') ? ['files', 'terminal', 'logs', 'device'] : ['installed', 'files', 'terminal', 'logs', 'device']);
+const MORE_PAGE = () => (mobileTabs().includes('installed') ? ['files', 'esp', 'terminal', 'logs', 'device'] : ['installed', 'files', 'esp', 'terminal', 'logs', 'device']);
 function navDef(id) {
   return VIEWS[id] || extById(id) || { id: 'more', label: t('Mais'), icon: 'more' };
 }

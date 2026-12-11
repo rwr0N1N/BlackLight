@@ -41,10 +41,12 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from espflash import EspFlash  # noqa: E402
+import pairing  # noqa: E402
 from httpd import (FileResponse, Handled, Response, StaticFiles, WebSocket, json_response,  # noqa: E402
                    mark_body_read, serve, websocket_accept)
 
-VERSION = "0.6.0"
+VERSION = "0.7.1"
 KBD_DEV = "/dev/input/cardputer-zero-internal"
 REGISTRY_URL = "https://cardputerzero.github.io/generated/registry.json"
 HELPER = str(Path(__file__).resolve().parent / "cpzd-helper")
@@ -1825,6 +1827,7 @@ class Server:
         conf = Path(args.config_dir).expanduser()
         cache = Path(args.cache_dir).expanduser()
         conf.mkdir(parents=True, exist_ok=True)
+        self.conf = conf
         tok_file = conf / "token"
         if self.dev:
             self.token = "dev"
@@ -1840,9 +1843,12 @@ class Server:
         self.bb = BlackBox(self.dev)
         self.bb.clients = lambda: len(self.hub.clients)
         self.bb.battery = lambda: self.system._battery()
+        self.urc = UrcBridge(self.dev)
+        self.esp = EspFlash(self.dev, self.hub, cache, RpcError, self.bb)
         self.apps = Apps(self.dev, self.registry, self.hub)
         self.apps.local_file = cache / "local-pkgs.json"
         self.apps.bb = self.bb
+        self.apps.urc = self.urc
         self.stats = Stats(cache, self.registry, self.dev)
         shots = sorted(Path(args.dev_pool).glob("*/screenshots/*.png"))[:40:7] if args.dev_pool else []
         self.screen = Screen(self.dev, shots)
@@ -1859,7 +1865,6 @@ class Server:
                 (fs_root / "captures" / "sub-ghz-433.cu8").write_bytes(os.urandom(48000))
         self.files = Files(fs_root)
         self.cpz_muted = False
-        self.urc = UrcBridge(self.dev)
         self.web_dir = Path(args.web).resolve()
         self.static = StaticFiles(self.web_dir)
         self.dev_static = StaticFiles(Path(args.dev_pool)) if args.dev_pool else None
@@ -1897,20 +1902,45 @@ class Server:
         t = req.header("x-cpz-token") or req.query.get("t", "")
         ok = secrets.compare_digest(t, self.token)
         peer = self._peer(req)
-        now = time.monotonic()
         if ok:
             self._fails.pop(peer, None)
         else:
-            n, until, first = self._fails.get(peer, (0, 0, now))
-            if now - first > self.FAIL_WINDOW:
-                n, first = 0, now
-            n += 1
-            until = now + self.FAIL_LOCK if n >= self.FAIL_MAX else 0
-            self._fails[peer] = (n, until, first)
-            if len(self._fails) > 500:
-                self._fails.clear()
-            self.bb.note(f"token errado de {peer} ({n})")
+            self._fail(peer, "token errado")
         return ok
+
+    def _fail(self, peer, what):
+        """Conta uma tentativa falhada deste endereço; ao fim de FAIL_MAX bloqueia-o durante FAIL_LOCK s."""
+        now = time.monotonic()
+        n, until, first = self._fails.get(peer, (0, 0, now))
+        if now - first > self.FAIL_WINDOW:
+            n, first = 0, now
+        n += 1
+        until = now + self.FAIL_LOCK if n >= self.FAIL_MAX else 0
+        self._fails[peer] = (n, until, first)
+        if len(self._fails) > 500:
+            self._fails.clear()
+        self.bb.note(f"{what} de {peer} ({n})")
+
+    async def h_pair(self, req):
+        """Troca o código curto (ver pairing.py) pelo token. É a única rota /api sem token:
+        o código é de uso único, expira em 10 minutos e as tentativas erradas são limitadas."""
+        if self.locked(req) or not self.origin_ok(req):
+            return json_response({"error": "demasiadas tentativas, tenta daqui a pouco"}, 429)
+        if not (0 < req.length <= 512):
+            return json_response({"error": "pedido inválido"}, 400)
+        try:
+            raw = await req.reader.readexactly(req.length)
+            mark_body_read(req)
+            code = str(json.loads(raw.decode("utf-8")).get("code", ""))
+        except Exception:
+            return json_response({"error": "pedido inválido"}, 400)
+        peer = self._peer(req)
+        if pairing.consume(self.conf, code):
+            self._fails.pop(peer, None)
+            self.bb.note(f"emparelhado com código curto ({peer})", sync=True)
+            return json_response({"token": self.token})
+        self._fail(peer, "código curto errado")
+        return json_response({"error": "código inválido ou expirado"}, 401)
 
     async def rpc(self, c: Client, m: str, p: dict):
         # terminal: tratado primeiro e sem esperas, para as teclas chegarem pela ordem em que foram carregadas
@@ -1977,6 +2007,39 @@ class Server:
         if m == "apps.remove":
             await SUDO.ensure(p.get("sudo_pw"))
             return await self.apps.remove(p.get("package"))
+
+        if m == "esp.status":
+            return self.esp.status()
+        if m == "esp.detect":
+            return {"device": await self.esp.detect()}
+        if m == "esp.sd_get":
+            return self.esp.sd_get()
+        if m == "esp.sd_set":
+            return self.esp.sd_set(p)
+        if m == "esp.sd_test":
+            return await self.esp.sd_test()
+        if m == "esp.sd_send":
+            return self.esp.start_sd_send(str(p.get("fid", "")), p.get("v", 0))
+        if m == "esp.cats":
+            return await self.esp.cats()
+        if m == "esp.list":
+            return await self.esp.browse(p)
+        if m == "esp.get":
+            return await self.esp.get(str(p.get("fid", "")))
+        if m == "esp.download":
+            return self.esp.start_download(str(p.get("fid", "")), p.get("v", 0))
+        if m == "esp.flash":
+            return self.esp.start_flash(str(p.get("fid", "")), p.get("v", 0))
+        if m == "esp.backup":
+            return self.esp.start_backup()
+        if m == "esp.backups":
+            return self.esp.backups()
+        if m == "esp.backup_delete":
+            return self.esp.delete_backup(p.get("name"))
+        if m == "esp.restore":
+            return self.esp.start_restore(p.get("name"))
+        if m == "esp.cancel":
+            return self.esp.cancel()
 
         if m == "screen.start":
             c.stop("screen")
@@ -2353,6 +2416,8 @@ class Server:
             if path == "/api/info":
                 return json_response({"name": "BlackLight", "version": VERSION, "dev": self.dev,
                                       "hostname": "cardputerzero" if self.dev else socket.gethostname()})
+            if path == "/api/pair" and req.method == "POST":
+                return await self.h_pair(req)
             if not self.authed(req):
                 return json_response({"error": "token inválido"}, 401)
             if path == "/api/ping":
@@ -2623,6 +2688,7 @@ def main():
         if args.qr:
             print_qr(url)
         print(url)
+        print(f"\nCódigo curto (10 min, uso único): {pairing.pretty(pairing.create(conf))}")
         return
     srv = Server(args)
     try:

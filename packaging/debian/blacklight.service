@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 # Corre como o utilizador do CPZ (uid 1000, o mesmo da sessão do launcher), nunca como root
 User=1000
-SupplementaryGroups=input video systemd-journal
+SupplementaryGroups=input video systemd-journal dialout
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/bin/python3 /usr/share/APPLaunch/apps/blacklight/cpzd/cpzd.py
 Restart=on-failure

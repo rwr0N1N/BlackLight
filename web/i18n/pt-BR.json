@@ -65,7 +65,6 @@
  "Ligar ao teu CPZ": "Conecte-se ao seu CPZ",
  "A forma mais rápida: no CPZ, abre ": "O jeito mais rápido: no CPZ, abra ",
  " no menu e lê o QR com a câmara do telemóvel.": " no menu e leia o QR com a câmera do celular.",
- "Ou, por SSH, corre este comando e cola aqui o endereço (ou só o código):": "Ou, por SSH, execute este comando e cole aqui o endereço (ou só o código):",
  "O código fica guardado neste browser. Só quem o tem pode controlar o CPZ.": "O código fica salvo neste navegador. Só quem tem o código pode controlar o CPZ.",
  "Instala a primeira a partir da Loja.": "Instale o primeiro pela Loja.",
  "a recolher…": "coletando…",
@@ -182,5 +181,11 @@
  "Esta versão já está instalada. Vai ser reinstalada.": "Esta versão já está instalada. Será reinstalada.",
  "Já tens a versão {v}. Vai ser substituída.": "Você já tem a versão {v}. Ela será substituída.",
  "Um .deb corre com permissões de root ao instalar. Instala apenas ficheiros em que confias.": "Um .deb roda com permissões de root ao instalar. Instale apenas arquivos em que você confia.",
- "Não é uma app do menu do CPZ: é um pacote do sistema.": "Não é um app do menu do CPZ: é um pacote do sistema."
+ "Não é uma app do menu do CPZ: é um pacote do sistema.": "Não é um app do menu do CPZ: é um pacote do sistema.",
+ "código curto ou endereço": "código curto ou endereço",
+ "Ou, por SSH, corre este comando e escreve aqui o código curto (ou cola o endereço):": "Ou, por SSH, rode este comando e digite aqui o código curto (ou cole o endereço):",
+ "Código inválido ou expirado. Gera outro com blacklight-url.": "Código inválido ou expirado. Gere outro com blacklight-url.",
+ "Demasiadas tentativas. Espera um pouco.": "Tentativas demais. Espere um pouco.",
+ "Sem ligação ao CPZ.": "Sem conexão com o CPZ.",
+ "O código curto vale 10 minutos e só funciona uma vez.": "O código curto vale 10 minutos e só funciona uma vez."
 }

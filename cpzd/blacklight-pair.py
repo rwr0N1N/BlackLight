@@ -38,6 +38,10 @@ CJK_FONTS = ["/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/sha
              "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
 
 
+CODE_LABEL = {"pt": "Código", "pt-BR": "Código", "en": "Code", "es": "Código", "fr": "Code", "de": "Code",
+              "it": "Codice", "zh": "代码", "ja": "コード"}
+
+
 def system_lang():
     lang = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
     if not lang:
@@ -115,7 +119,7 @@ def blit(img, w, h, stride):
                 f.write(data[y * row:(y + 1) * row])
 
 
-def draw(w, h, url, ip, port, lang="pt"):
+def draw(w, h, url, ip, port, lang="pt", code=""):
     tx = TEXTS.get(lang, TEXTS["en"])
     body = font
     if lang in ("zh", "ja"):
@@ -154,8 +158,12 @@ def draw(w, h, url, ip, port, lang="pt"):
     if url:
         d.text((x, 46), tx[0], font=body(13), fill=WHITE)
         d.text((x, 63), tx[1], font=body(13), fill=WHITE)
-        d.text((x, 92), tx[2], font=body(11), fill=DIM)
-        d.text((x, 108), f"{ip}:{port}", font=mono(12), fill=LIME)
+        d.text((x, 80), tx[2], font=body(11), fill=DIM)
+        d.text((x, 93), f"{ip}:{port}", font=mono(12), fill=LIME)
+        if code:                      # código curto para escrever noutro dispositivo (PC)
+            lab = CODE_LABEL.get(lang, "Code")
+            d.text((x, 113), lab, font=body(11), fill=DIM)
+            d.text((x + d.textlength(lab, font=body(11)) + 6, 108), f"{code[:4]}-{code[4:]}", font=mono(16), fill=LIME)
     else:
         d.text((x, 50), tx[3], font=body(14, True), fill=WHITE)
         d.text((x, 72), tx[4], font=body(12), fill=DIM)
@@ -168,7 +176,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8780)
     args = ap.parse_args()
-    token = (Path.home() / ".config/cpzd/token").read_text().strip() if (Path.home() / ".config/cpzd/token").exists() else ""
+    conf = Path.home() / ".config/cpzd"
+    token = (conf / "token").read_text().strip() if (conf / "token").exists() else ""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import pairing
+    except ImportError:
+        pairing = None
+    last_code = ""
     w, h, stride = fb_geometry()
     kbd = None
     try:
@@ -182,10 +198,14 @@ def main():
     ev_size = struct.calcsize("llHHi")
     while time.time() < t_end:
         ip = local_ip()
-        if ip != last_ip:
-            last_ip = ip
+        try:
+            code = pairing.current_or_create(conf) if pairing else ""
+        except OSError:
+            code = ""
+        if ip != last_ip or code != last_code:      # o código muda quando é usado ou expira
+            last_ip, last_code = ip, code
             url = f"http://{ip}:{args.port}/#t={token}" if ip and token else ""
-            blit(draw(w, h, url, ip, args.port, lang), w, h, stride)
+            blit(draw(w, h, url, ip, args.port, lang, code), w, h, stride)
         if kbd is None:
             time.sleep(1)
             continue

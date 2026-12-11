@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.7.1
+
+### New
+- **Short pairing code.** Connecting a new browser (PC, another phone) no longer means typing the 24-character token. `blacklight-url` now also prints a short code like `ABCD-EFGH`, and the BlackLight screen on the CPZ shows it under the QR. Type it on the pairing screen of the new browser (upper or lower case, with or without the dash). The code works once and expires after 10 minutes, wrong attempts are limited, and the QR and the full address keep working as before.
+
+## 0.7.0
+
+### New
+- **ESP32 tab** (More > ESP32 on the phone): flash an ESP32 plugged into the CPZ over USB, from your phone.
+  - Finds the chip (ESP32-S3 over native USB included) and shows chip and flash size.
+  - Browse the Launcher Hub firmware catalogue: search, filter by device (Cardputer ADV, Cardputer, T-Deck, …), sort, versions, author and GitHub link. By default only firmware compatible with the detected chip is listed.
+  - **Cardputer ADV with the Launcher:** sends any catalogue firmware to the ADV's SD card over Wi-Fi through the Launcher's WebUI. The address and login are asked only the first time you use "Send via WebUI" (they stay on the CPZ).
+  - Download (only when you ask) saves a named copy in `~/Firmwares` on the CPZ. Flash with live progress, and an optional full backup of the ESP32 flash that stays on the CPZ. Backups can be restored from the same tab. The page scrolls to the progress panel when a transfer or flash starts.
+  - Firmware versions are listed newest first, so the default is the latest release.
+  - Security tools are hidden unless you turn them on, and carry a reminder to use them only on your own or authorized networks and devices.
+  - The catalogue is cached for a day; firmware files are fetched on demand and never mirrored.
+  - Needs `esptool` on the CPZ (`sudo apt install esptool`). Firmware in "app" format also uses the bootloader files of the Launcher ESP Flasher app, if installed.
+
+### Changed
+- The Hub catalogue is dropped from RAM after 5 minutes without use (it stays on disk and is reloaded when you open the ESP32 tab), which frees several MB on the CPZ.
+- Dialogs with many buttons now wrap on small screens.
+
+### Fixed
+- The pairing screen showed the command `cpzd-url`; the command is `blacklight-url` (#4, thanks @NekoSosu).
+
+### Credits
+- Catalogue: Launcher Hub (based on M5Burner, M5Stack). Connection and flashing method follow Launcher ESP Flasher by bmorcelli (MIT).
+
 ## 0.6.0
 
 ### Changed

@@ -10,6 +10,7 @@ export const S = {
   storeState: 'idle',       // idle | loading | ready | error
   installed: new Map(),     // pkg -> {version, update, latest, name, size}
   progress: new Map(),      // pkg -> {stage, pct, msg}
+  espJob: null,             // trabalho ESP32 em curso (descarregar, flashar, backup)
   sys: null,
   cpuHist: [],
   layout: 'desktop',
@@ -134,6 +135,17 @@ export function bindApi(api) {
       S.progress.set(p.package, p);
     }
     emit('progress', p);
+  });
+  api.on('esp.progress', (p) => {
+    const end = ['done', 'error', 'cancelled'].includes(p.stage);
+    S.espJob = end ? null : p;
+    if (p.stage === 'done') {
+      const msg = { download: t('{label}: descarregado'), flash: t('{label}: flashado com sucesso'), backup: t('Backup guardado'), restore: t('Backup restaurado'), sdsend: t('{label}: enviado para o cartão SD') }[p.kind];
+      if (msg) toast(msg.replace('{label}', p.label || '') + (p.kind === 'download' && p.msg ? ` → ${p.msg}` : ''), 'ok', p.kind === 'download' ? 9000 : 5000);
+    } else if (p.stage === 'error') {
+      import('./bugreport.js').then((m) => m.errorToast(`${p.label || 'ESP32'}: ${p.msg}`, `ESP32 ${p.kind} failed`));
+    }
+    emit('espjob', p);
   });
   api.on('sys.info', (info) => {
     S.sys = info;

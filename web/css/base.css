@@ -302,7 +302,8 @@ button.chip:hover { border-color: var(--faint); }
 .dialog { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; box-shadow: var(--shadow-l); display: grid; gap: 10px; transform: translateY(8px) scale(.98); transition: transform .2s var(--ease); }
 .dialog-wrap.in .dialog { transform: none; }
 .dialog h3 { font-size: 19px; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.dialog-actions .btn { flex: 0 1 auto; }
 .toasts { position: fixed; z-index: 120; display: grid; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 14px; box-shadow: var(--shadow-l); opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s var(--ease); max-width: 440px; }
 .toast.in { opacity: 1; transform: none; }
@@ -654,3 +655,35 @@ button.more-item { width: 100%; border: 0; background: none; font: inherit; colo
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); display: inline-block; animation: spin .8s linear infinite; flex: none; }
 .job-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent-2); background: var(--accent-soft); padding: 6px 12px; border-radius: 99px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inst-row.busy .icon-btn:disabled { opacity: .35; cursor: default; }
+
+/* ───────── ESP32 ───────── */
+.grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.row.center { justify-content: center; gap: 12px; flex-wrap: wrap; }
+.dev-row { display: flex; align-items: center; gap: 12px; padding: 4px 0; flex-wrap: wrap; }
+.dev-chip { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.esp-tools { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.esp-filters { display: grid; gap: 10px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.esp-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.fw-card { flex-direction: row; align-items: center; gap: 12px; text-align: left; font: inherit; color: inherit; position: relative; }
+.fw-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.fw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-cover, .fw-tile { border-radius: 12px; flex: none; object-fit: cover; background: var(--surface-3); }
+.fw-tile { display: grid; place-items: center; font-weight: 800; color: hsl(var(--h) 70% 45%); background: hsl(var(--h) 70% 50% / .14); }
+.fw-detail { max-width: 460px; }
+.fw-desc { white-space: pre-wrap; max-height: 180px; overflow: auto; font-size: 14px; }
+.badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); display: inline-flex; align-items: center; padding: 3px 7px; position: absolute; top: 8px; right: 8px; }
+.esp-job { border-color: var(--accent); }
+.esp-job .panel-head { flex-wrap: wrap; }
+.esp-credits { text-align: center; padding: 4px 12px 16px; }
+@media (max-width: 700px) {
+  .esp-tools { grid-template-columns: 1fr 1fr auto; }
+  .esp-tools > :nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+  .esp-tools > :nth-child(4) { grid-column: 3; grid-row: 1; }
+  .esp-tools > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .esp-tools > :nth-child(3) { grid-column: 2 / 4; grid-row: 2; }
+  .esp-grid { grid-template-columns: 1fr; }
+}
+.panel[hidden] { display: none; }

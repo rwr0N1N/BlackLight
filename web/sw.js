@@ -1,11 +1,11 @@
 // Service worker: app shell em cache, catálogo "rede primeiro", imagens da loja em cache.
 // Só corre em contexto seguro (HTTPS ou localhost).
-const VERSION = 'blacklight-0.6.0-r16';
+const VERSION = 'blacklight-0.7.1-r16';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/desktop.css', 'css/mobile.css',
   'js/app.js', 'js/api.js', 'js/state.js', 'js/util.js', 'js/icons.js', 'js/catalog.js', 'js/components.js',
   'js/views/home.js', 'js/views/store.js', 'js/views/app.js', 'js/views/installed.js', 'js/views/screen.js',
-  'js/views/files.js', 'js/views/logs.js', 'js/views/terminal.js', 'js/capture.js', 'vendor/xterm.js', 'vendor/xterm.css', 'vendor/xterm-addon-fit.js', 'js/views/device.js', 'js/views/pair.js', 'js/keys.js', 'js/extensions.js', 'js/bugreport.js', 'js/views/chat.js', 'js/vkeyboard.js', 'js/upscale.js', 'js/i18n.js', 'js/audio.js', 'icons/icon-192.png',
+  'js/views/files.js', 'js/views/logs.js', 'js/views/terminal.js', 'js/capture.js', 'vendor/xterm.js', 'vendor/xterm.css', 'vendor/xterm-addon-fit.js', 'js/views/device.js', 'js/views/esp.js', 'js/views/pair.js', 'js/keys.js', 'js/extensions.js', 'js/bugreport.js', 'js/views/chat.js', 'js/vkeyboard.js', 'js/upscale.js', 'js/i18n.js', 'js/audio.js', 'icons/icon-192.png',
 ];
 
 self.addEventListener('install', (e) => {
